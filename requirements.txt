@@ -1,0 +1,4 @@
+# Core (the tested wavedash logic) needs nothing but the standard library.
+# These are only required to actually drive the game:
+melee>=0.40        # libmelee — virtual controller over Dolphin's named pipe
+pygame>=2.5        # read your physical controller (SDL gamepad)

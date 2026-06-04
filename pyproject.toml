@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfect-wavedash"
+version = "1.0.0"
+description = "Frame-perfect wavedash macros on the D-pad for Slippi Melee, with full joystick passthrough."
+readme = "README.md"
+authors = [{ name = "Joshua John", email = "josh202@gmail.com" }]
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["melee", "slippi", "wavedash", "libmelee", "controller", "macro"]
+
+[project.optional-dependencies]
+play = ["melee>=0.40", "pygame>=2.5"]
+
+[project.scripts]
+perfect-wavedash = "perfect_wavedash.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
