@@ -8,9 +8,10 @@ prints the exact frame-by-frame wavedash inputs so you can verify the timing.
 """
 from __future__ import annotations
 import argparse
+import json
 import sys
 from .engine import WavedashEngine, EngineConfig
-from .frames import jumpsquat_for, DEFAULT_ANGLE_DEG, PERFECT_ANGLE_DEG
+from .frames import JUMPSQUAT, jumpsquat_for, DEFAULT_ANGLE_DEG, PERFECT_ANGLE_DEG
 from .wavedash import wavedash_sequence
 from .controller_state import ControllerState
 
@@ -26,9 +27,23 @@ def _format_frame(i: int, s: ControllerState) -> str:
     return f"  frame {i:>2}  stick {stick}  L {s.l_analog:.1f}  buttons {btns}{note}"
 
 
+def cmd_list_characters(args) -> int:
+    for name in sorted(JUMPSQUAT):
+        print(f"  {name:<16} jumpsquat {JUMPSQUAT[name]}")
+    return 0
+
+
 def cmd_simulate(args) -> int:
     js = args.jumpsquat or jumpsquat_for(args.character)
-    seq = wavedash_sequence(args.direction, js, args.angle, args.magnitude)
+    seq = wavedash_sequence(args.direction, js, args.angle, args.magnitude,
+                            hold_airdodge_frames=args.hold)
+    if args.json:
+        print(json.dumps({
+            "character": args.character, "jumpsquat": js, "direction": args.direction,
+            "angle_deg": args.angle, "airdodge_frame": js,
+            "frames": [{"frame": i, **s.to_dict()} for i, s in enumerate(seq)],
+        }, indent=2))
+        return 0
     print(f"Perfect wavedash  |  {args.character} (jumpsquat {js})  |  "
           f"{args.direction}  |  angle {args.angle} deg\n")
     for i, s in enumerate(seq):
@@ -67,7 +82,8 @@ def cmd_run(args) -> int:  # pragma: no cover - needs hardware + Slippi
 
     js = args.jumpsquat or jumpsquat_for(args.character)
     engine = WavedashEngine(EngineConfig(jumpsquat=js, angle_deg=args.angle,
-                                         magnitude=args.magnitude))
+                                         magnitude=args.magnitude,
+                                         hold_airdodge_frames=args.hold))
 
     pygame.init(); pygame.joystick.init()
     if pygame.joystick.get_count() == 0:
@@ -106,16 +122,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--angle", type=float, default=DEFAULT_ANGLE_DEG,
                    help=f"air-dodge angle below horizontal (perfect ~= {PERFECT_ANGLE_DEG})")
     p.add_argument("--magnitude", type=float, default=1.0)
+    p.add_argument("--hold", type=int, default=2,
+                   help="frames to hold the air-dodge (>=1; guarantees it registers)")
     p.add_argument("--port", type=int, default=1)
     p.add_argument("--dolphin", default=None, help="path to Slippi Dolphin")
     p.add_argument("--iso", default=None, help="path to the Melee ISO")
     p.add_argument("--simulate", action="store_true", help="print frames, no hardware")
+    p.add_argument("--json", action="store_true", help="(with --simulate) emit JSON")
+    p.add_argument("--list-characters", action="store_true", help="print the jumpsquat table and exit")
     p.add_argument("--calibrate", action="store_true", help="discover controller indices")
     return p
 
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    if args.list_characters:
+        return cmd_list_characters(args)
     if args.simulate:
         return cmd_simulate(args)
     if args.calibrate:

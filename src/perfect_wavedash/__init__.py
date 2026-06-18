@@ -13,4 +13,4 @@ __all__ = [
     "ControllerState", "JUMPSQUAT", "jumpsquat_for", "wavedash_stick",
     "wavedash_sequence", "WavedashEngine", "EngineConfig",
 ]
-__version__ = "1.0.0"
+__version__ = "1.1.0"

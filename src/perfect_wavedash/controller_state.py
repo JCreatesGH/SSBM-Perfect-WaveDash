@@ -38,3 +38,13 @@ class ControllerState:
 
     def copy(self) -> "ControllerState":
         return replace(self, buttons=set(self.buttons))
+
+    def to_dict(self) -> dict:
+        """JSON-friendly view of the frame (sticks rounded, buttons sorted)."""
+        return {
+            "main": [round(self.main_x, 4), round(self.main_y, 4)],
+            "c": [round(self.c_x, 4), round(self.c_y, 4)],
+            "l": round(self.l_analog, 4),
+            "r": round(self.r_analog, 4),
+            "buttons": sorted(self.buttons),
+        }

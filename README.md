@@ -95,10 +95,13 @@ Now: **joystick = move normally**, **D-pad right/left = perfect wavedash that wa
 
 | Flag | Meaning |
 |------|---------|
-| `--character` | sets jumpsquat from the built-in table |
+| `--character` | sets jumpsquat from the built-in table (`--list-characters` prints it) |
 | `--jumpsquat N` | override jumpsquat in frames (**authoritative** — use for any character) |
 | `--angle` | air-dodge angle below horizontal. Default `30` is robust; `--angle 17.1` is the theoretical **max-distance** perfect wavedash |
 | `--magnitude` | stick magnitude (0–1) |
+| `--hold N` | frames to hold the air-dodge (default 2; raise it if it doesn't register) |
+
+`perfect-wavedash --list-characters` prints the jumpsquat table; `--simulate --json` emits the exact frame sequence as JSON for tooling/verification.
 
 **Jumpsquat** (frames before airborne) drives the timing. Confirmed values: Fox 3 · Captain Falcon 4 · Marth 4 · Falco 5. The built-in table covers common characters; verify any character at [meleeframedata.com](https://meleeframedata.com) and use `--jumpsquat` to be exact. If a wavedash comes out as a jump or an aerial, nudge `--jumpsquat` by ±1.
 
@@ -113,7 +116,7 @@ src/perfect_wavedash/
   inputs_pygame.py      # read a physical controller (SDL)                 [I/O]
   output_libmelee.py    # write a frame to the Dolphin pipe                [I/O]
   app.py                # main loop, --simulate, --calibrate
-tests/                  # 14 tests covering the pure core
+tests/                  # 20 tests covering the pure core + CLI
 ```
 
 The frame-perfection lives entirely in the **pure, fully-tested core**; the hardware/Slippi layer is thin I/O.
@@ -121,7 +124,7 @@ The frame-perfection lives entirely in the **pure, fully-tested core**; the hard
 ## Development
 
 ```bash
-python -m pytest -q     # 14 tests, no game or hardware required
+python -m pytest -q     # 20 tests, no game or hardware required
 ```
 
 ## License
